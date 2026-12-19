@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm số P nhỏ nhất lớn hơn M</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--line:#2a3550;--tx:#e6ebf5;--mut:#8e9ab5;--ac:#5eead4;--warn:#fbbf24;--ok:#4ade80;--bad:#f87171;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;padding:16px;max-width:1000px;margin:auto}
+h1{font-family:Georgia,serif;font-size:22px;margin:4px 0}
+p.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{background:#22304d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--ac)} button.on{background:var(--ac);color:#06201c;font-weight:600}
+input[type=text]{background:#0b101b;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px;font-family:ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.lab{color:var(--mut);font-size:13px;margin-top:8px}
+.note{background:#0b101b;border-radius:8px;padding:10px;line-height:1.6;margin-top:8px}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mk{width:58px;border:2px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;font-family:ui-monospace,monospace;opacity:.55}
+.mk .d{font-size:20px}
+.mk .f{font-size:11px;color:var(--mut)}
+.mk.in{opacity:1;background:#0f3a35;border-color:var(--ac)}
+.mk.used{background:#2b2a12;border-color:var(--warn);opacity:1}
+.mk.cur{box-shadow:0 0 0 3px var(--warn);opacity:1}
+.slots{display:flex;gap:6px;margin:4px 0;align-items:center}
+.slots .rl{width:100px;flex:none;color:var(--mut);font-size:13px}
+.s{width:42px;height:48px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:22px}
+.s.fill{border-style:solid;border-color:var(--ac)}
+.s.eq{border-color:var(--ok);color:var(--ok)}
+.s.lt{border-color:var(--bad);color:var(--bad)}
+.s.gt{border-color:var(--warn);color:var(--warn)}
+.s.m{border-style:solid;background:#0b101b}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.v{background:#0b101b;border-radius:8px;padding:8px 14px;text-align:center;font-size:13px;color:var(--mut)}
+.v b{display:block;font-size:20px;font-family:ui-monospace,monospace;color:var(--tx)}
+.msg{min-height:56px;line-height:1.55;margin-top:8px}
+.code{background:#0b101b;border-radius:8px;padding:8px 0;font-family:ui-monospace,monospace;font-size:13px;line-height:1.55;overflow:auto;margin-top:8px;max-height:560px}
+.ln{display:flex;white-space:pre;padding:0 12px;border-left:4px solid transparent}
+.ln span.no{color:#4a5675;width:28px;display:inline-block;flex:none}
+.ln.hl{background:#2b2a12;border-left-color:var(--warn)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .hl2{color:var(--ac)}
+.err{color:var(--bad);font-size:13px}
+.res{font-family:ui-monospace,monospace;font-size:22px;color:var(--ok)}
+</style>
+</head>
+<body>
+<h1>Tìm số P nhỏ nhất lớn hơn M</h1>
+<p class="sub">Hậu Giang 2023, lớp 9. P ghép từ các chữ số có trong dãy A, mỗi chữ số khác nhau dùng không quá một lần. Tìm P nhỏ nhất mà P &gt; M, nếu không có thì in "Khong tim duoc".</p>
+
+<div class="card">
+  <div class="note">
+    <b>Ý tưởng (vét cạn quay lui):</b><br>
+    ① Đánh dấu các chữ số có trong A (mảng 0/1), đếm <b>dd</b> = số chữ số khác nhau; <b>mm</b> = số chữ số của M.<br>
+    ② Nếu <b>dd &lt; mm</b>: không ghép nổi số có mm chữ số (mỗi chữ số dùng một lần) ⇒ "Khong tim duoc".<br>
+    ③ Ngược lại, ghép từng vị trí từ trái sang phải, <b>thử chữ số từ bé đến lớn</b>, nên số đầu tiên tìm được lớn hơn M chính là số nhỏ nhất. Bỏ chữ số 0 ở đầu; cắt nhánh khi phần đã ghép <b>nhỏ hơn</b> phần đầu tương ứng của M.<br>
+    ④ Thử với độ dài mm. Nếu không được mà dd &gt; mm thì thử độ dài mm + 1 (số dài hơn M luôn lớn hơn M).
+  </div>
+  <div class="row" style="margin-top:10px" id="pres"></div>
+  <div class="row">
+    A = <input type="text" id="inA" style="width:230px" placeholder="các số 0-9, cách nhau bằng dấu cách">
+    M = <input type="text" id="inM" style="width:130px" maxlength="10">
+    <button id="load">Áp dụng</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="lab">Demo: tối đa 12 số trong A, M có 3 đến 10 chữ số. Nếu số bước quá nhiều (hơn 600), demo bỏ qua phần giữa và nhảy tới kết quả.</div>
+</div>
+
+<div class="card">
+  <div class="lab" style="margin-top:0">Mảng đánh dấu: chữ số có trong A (A:1) và đang được dùng trong số đang ghép (dùng:1)</div>
+  <div class="marks" id="marks"></div>
+  <div class="slots" id="rowM"></div>
+  <div class="slots" id="rowP"></div>
+  <div class="vars">
+    <div class="v">dd<b id="vdd">-</b></div>
+    <div class="v">mm<b id="vmm">-</b></div>
+    <div class="v">độ dài đang thử<b id="vdo">-</b></div>
+    <div class="v">vị trí vt<b id="vvt">-</b></div>
+    <div class="v">ketQua<b id="vkq" class="ok">-</b></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="row" style="margin-top:12px">
+    <button id="prev">◀ Lùi</button>
+    <button id="next">Bước tiếp ▶</button>
+    <button id="auto">▶ Tự chạy</button>
+    <button id="end">⏭ Chạy đến cuối</button>
+    <button id="reset">↺ Đặt lại</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row"><button class="on" id="tcpp">C++</button><button id="tpy">Python</button>
+  <span class="lab" style="margin:0">Dòng tô vàng là dòng code đang chạy ở bước hiện tại.</span></div>
+  <div class="code" id="code"></div>
+</div>
+
+<script>
+var PRESETS=[
+ {n:"Ví dụ 1 → Khong tim duoc",a:"1 2 1 5 2",m:"52221"},
+ {n:"Ví dụ 2 → 1235",a:"1 2 3 5 2",m:"1225"},
+ {n:"dd > mm → 102",a:"0 1 2 3 4",m:"100"},
+ {n:"Thử mm+1 chữ số → 1234",a:"1 2 3 4",m:"999"}
+];
+
+var CPP=[
+ ["#include <iostream>",""],["#include <string>",""],["using namespace std;",""],["",""],
+ ["int coSo[10];        // coSo[c] = 1 nếu chữ số c có trong dãy A","mark"],
+ ["int daDung[10];      // daDung[c] = 1 nếu c đã dùng trong số đang ghép","mark"],
+ ["char b[12];          // số đang ghép",""],["string M;",""],
+ ["string ketQua = \"\";",""],["bool xong = false;",""],["",""],
+ ["void vet(int vt, int doDai) {","vet"],
+ ["    if (xong) {","vet"],["        return;","vet"],["    }","vet"],["",""],
+ ["    if (vt == doDai) {                          // đã ghép đủ chữ số","leaf"],
+ ["        string ss = \"\";","leaf"],
+ ["        for (int i = 0; i < doDai; i++) {","leaf"],["            ss = ss + b[i];","leaf"],["        }","leaf"],
+ ["        if (doDai > (int)M.size() || ss > M) {  // dài hơn M, hoặc cùng độ dài và lớn hơn","leafcmp"],
+ ["            ketQua = ss;","found"],["            xong = true;","found"],
+ ["        }","leafcmp"],["        return;","leaf"],["    }","leaf"],["",""],
+ ["    for (int c = 0; c <= 9; c++) {              // thử chữ số từ bé đến lớn","loop"],
+ ["        if (coSo[c] == 0) {","skipA"],["            continue;                           // c không có trong A","skipA"],["        }","skipA"],
+ ["        if (daDung[c] == 1) {","skipUsed"],["            continue;                           // c đã dùng rồi","skipUsed"],["        }","skipUsed"],
+ ["        if (vt == 0 && c == 0) {","skipZero"],["            continue;                           // số 0 không được đứng đầu","skipZero"],["        }","skipZero"],["",""],
+ ["        b[vt] = '0' + c;","place"],["",""],
+ ["        if (doDai == (int)M.size()) {           // cắt nhánh: tiền tố đã nhỏ hơn M","prune"],
+ ["            string tienTo = \"\";","prune"],
+ ["            for (int i = 0; i <= vt; i++) {","prune"],["                tienTo = tienTo + b[i];","prune"],["            }","prune"],
+ ["            if (tienTo < M.substr(0, vt + 1)) {","prune"],["                continue;","prunecut"],["            }","prune"],
+ ["        }","prune"],["",""],
+ ["        daDung[c] = 1;","recurse"],["        vet(vt + 1, doDai);","recurse"],["        daDung[c] = 0;","recurse"],
+ ["    }",""],["}",""],["",""],
+ ["int main() {",""],
+ ["    int n;","read"],["    cin >> n >> M;","read"],["",""],
+ ["    for (int i = 0; i < n; i++) {","mark"],["        int x;","mark"],["        cin >> x;","mark"],["        coSo[x] = 1;","mark"],["    }","mark"],["",""],
+ ["    int dd = 0;                                 // số chữ số khác nhau trong A","count"],
+ ["    for (int c = 0; c <= 9; c++) {","count"],["        dd = dd + coSo[c];","count"],["    }","count"],
+ ["    int mm = M.size();                          // số chữ số của M","count"],["",""],
+ ["    if (dd < mm) {","case1"],["        cout << \"Khong tim duoc\" << endl;","case1"],["        return 0;","case1"],["    }","case1"],["",""],
+ ["    vet(0, mm);                                 // thử số có mm chữ số","call1"],
+ ["    if (xong == false && dd > mm) {","call2"],
+ ["        vet(0, mm + 1);                         // không được thì thử mm + 1 chữ số","call2"],
+ ["    }","call2"],["",""],
+ ["    if (xong) {","print"],["        cout << ketQua << endl;","print"],["    } else {","print"],["        cout << \"Khong tim duoc\" << endl;","print"],["    }","print"],
+ ["    return 0;",""],["}",""]
+];
+var PY=[
+ ["import sys",""],["sys.setrecursionlimit(10000)",""],["",""],
+ ["n, M = input().split()","read"],["n = int(n)","read"],["",""],
+ ["co_so = [0] * 10        # co_so[c] = 1 nếu chữ số c có trong dãy A","mark"],
+ ["for i in range(n):","mark"],["    x = int(input())","mark"],["    co_so[x] = 1","mark"],["",""],
+ ["da_dung = [0] * 10      # da_dung[c] = 1 nếu c đã dùng trong số đang ghép","mark"],
+ ["b = [\"\"] * 12           # số đang ghép",""],
+ ["ket_qua = [\"\"]",""],["xong = [False]",""],["",""],["",""],
+ ["def vet(vt, do_dai):","vet"],
+ ["    if xong[0]:","vet"],["        return","vet"],["",""],
+ ["    if vt == do_dai:                            # đã ghép đủ chữ số","leaf"],
+ ["        ss = \"\"","leaf"],
+ ["        for i in range(do_dai):","leaf"],["            ss = ss + b[i]","leaf"],
+ ["        if do_dai > len(M) or ss > M:           # dài hơn M, hoặc cùng độ dài và lớn hơn","leafcmp"],
+ ["            ket_qua[0] = ss","found"],["            xong[0] = True","found"],
+ ["        return","leaf"],["",""],
+ ["    for c in range(10):                         # thử chữ số từ bé đến lớn","loop"],
+ ["        if co_so[c] == 0:","skipA"],["            continue                            # c không có trong A","skipA"],
+ ["        if da_dung[c] == 1:","skipUsed"],["            continue                            # c đã dùng rồi","skipUsed"],
+ ["        if vt == 0 and c == 0:","skipZero"],["            continue                            # số 0 không được đứng đầu","skipZero"],["",""],
+ ["        b[vt] = str(c)","place"],["",""],
+ ["        if do_dai == len(M):                    # cắt nhánh: tiền tố đã nhỏ hơn M","prune"],
+ ["            tien_to = \"\"","prune"],
+ ["            for i in range(vt + 1):","prune"],["                tien_to = tien_to + b[i]","prune"],
+ ["            if tien_to < M[:vt + 1]:","prune"],["                continue","prunecut"],["",""],
+ ["        da_dung[c] = 1","recurse"],["        vet(vt + 1, do_dai)","recurse"],["        da_dung[c] = 0","recurse"],
+ ["",""],["",""],
+ ["dd = 0                                          # số chữ số khác nhau trong A","count"],
+ ["for c in range(10):","count"],["    dd = dd + co_so[c]","count"],
+ ["mm = len(M)                                     # số chữ số của M","count"],["",""],
+ ["if dd < mm:","case1"],["    print(\"Khong tim duoc\")","case1"],
+ ["else:","call1"],
+ ["    vet(0, mm)                                  # thử số có mm chữ số","call1"],
+ ["    if xong[0] == False and dd > mm:","call2"],
+ ["        vet(0, mm + 1)                          # không được thì thử mm + 1 chữ số","call2"],["",""],
+ ["    if xong[0]:","print"],["        print(ket_qua[0])","print"],["    else:","print"],["        print(\"Khong tim duoc\")","print"]
+];
+
+var A=[1,2,3,5,2],M="1225",steps=[],pos=0,timer=null,lang="cpp",CAP=600;
+var dd=0,mm=0;
+
+function build(){
+  steps=[];
+  var co=[0,0,0,0,0,0,0,0,0,0],i;
+  A.forEach(function(x){co[x]=1;});
+  dd=0;for(i=0;i<10;i++)dd+=co[i];
+  mm=M.length;
+  var used=[0,0,0,0,0,0,0,0,0,0],b=[];
+  var found=null,count=0,truncated=false;
+
+  function snap(o){
+    count++;
+    if(count>CAP){truncated=true;return;}
+    o.co=co.slice();o.used=used.slice();o.b=b.slice();
+    o.kq=found===null?"":found;
+    steps.push(o);
+  }
+  snap({keys:["read"],cur:-1,do:0,vt:-1,msg:"Đọc dãy A = ["+A.join(", ")+"] và M = <b>"+M+"</b>."});
+  snap({keys:["mark"],cur:-1,do:0,vt:-1,msg:"Đánh dấu các chữ số có trong A: <b>coSo[c] = 1</b> cho c ∈ {"+digitsOf(co)+"}. Các ô viền xanh ngọc ở bảng trên là chữ số có trong A."});
+  snap({keys:["count"],cur:-1,do:0,vt:-1,dd:dd,mm:mm,msg:"Đếm: dd = <b>"+dd+"</b> chữ số khác nhau trong A; mm = <b>"+mm+"</b> chữ số của M."});
+  if(dd<mm){
+    snap({keys:["case1"],cur:-1,do:0,vt:-1,dd:dd,mm:mm,end:true,msg:"dd = "+dd+" &lt; mm = "+mm+": mỗi chữ số dùng tối đa một lần nên số ghép được có nhiều nhất "+dd+" chữ số, không thể lớn hơn M. <b class='bad'>In \"Khong tim duoc\".</b>"});
+    return finish(false);
+  }
+
+  function dfs(vt,doDai){
+    if(found!==null)return;
+    if(vt===doDai){
+      var ss=b.slice(0,doDai).join("");
+      var ok=(doDai>mm)||(ss>M);
+      snap({keys:["leaf","leafcmp"].concat(ok?["found"]:[]),cur:-1,do:doDai,vt:vt,dd:dd,mm:mm,
+        msg:"Đã ghép đủ <b>"+ss+"</b>. "+(doDai>mm?"Dài hơn M ("+doDai+" &gt; "+mm+" chữ số) nên chắc chắn lớn hơn M.":(ok?"So sánh: "+ss+" &gt; "+M+".":"Không lớn hơn M ("+ss+" ≤ "+M+")."))+
+          (ok?" <b class='ok'>Vì thử chữ số từ bé đến lớn nên đây là số nhỏ nhất ⇒ ketQua = "+ss+", dừng.</b>":" Bỏ, quay lại thử chữ số khác.")});
+      if(ok)found=ss;
+      return;
+    }
+    for(var c=0;c<=9;c++){
+      if(co[c]===0)continue;
+      if(used[c]===1)continue;
+      if(vt===0&&c===0){
+        snap({keys:["loop","skipZero"],cur:c,do:doDai,vt:vt,dd:dd,mm:mm,msg:"Vị trí đầu: chữ số <b>0</b> không được đứng đầu ⇒ bỏ qua."});
+        continue;
+      }
+      b[vt]=String(c);
+      var cmp=0;
+      if(doDai===mm){
+        var pre=b.slice(0,vt+1).join(""),mp=M.substring(0,vt+1);
+        cmp=pre<mp?-1:(pre>mp?1:0);
+        if(cmp<0){
+          snap({keys:["loop","place","prune","prunecut"],cur:c,do:doDai,vt:vt,dd:dd,mm:mm,cmp:-1,
+            msg:"Thử vị trí "+(vt+1)+" = <b>"+c+"</b> ⇒ phần đã ghép \""+pre+"\" &lt; \""+mp+"\" (phần đầu của M) ⇒ <span class='bad'>mọi số bắt đầu bằng \""+pre+"\" đều nhỏ hơn M, cắt nhánh</span>."});
+          b.length=vt;
+          continue;
+        }
+      }
+      var m="Thử vị trí "+(vt+1)+" = <b>"+c+"</b>";
+      if(doDai===mm)m+=" ⇒ phần đã ghép \""+b.slice(0,vt+1).join("")+"\" "+(cmp===0?"<span class='ok'>bằng</span> phần đầu của M, phải đi tiếp để so sánh các vị trí sau.":"<span class='warn'>đã lớn hơn</span> phần đầu của M ⇒ các vị trí sau chỉ cần chọn bé nhất có thể.");
+      else m+=" (đang thử số dài "+doDai+" chữ số, dài hơn M nên không cần so sánh với M).";
+      used[c]=1;
+      snap({keys:["loop","place","recurse"].concat(doDai===mm?["prune"]:[]),cur:c,do:doDai,vt:vt,dd:dd,mm:mm,cmp:cmp,msg:m+" Đánh dấu dùng c = "+c+", gọi vet(vt + 1)."});
+      dfs(vt+1,doDai);
+      used[c]=0;
+      if(found!==null)return;
+      b.length=vt;
+    }
+  }
+
+  snap({keys:["call1"],cur:-1,do:mm,vt:0,dd:dd,mm:mm,msg:"Gọi <b>vet(0, mm)</b>: thử ghép số có <b>"+mm+"</b> chữ số."});
+  dfs(0,mm);
+  if(found===null&&dd>mm){
+    used=[0,0,0,0,0,0,0,0,0,0];b=[];
+    snap({keys:["call2"],cur:-1,do:mm+1,vt:0,dd:dd,mm:mm,msg:"Không có số "+mm+" chữ số nào lớn hơn M, nhưng dd = "+dd+" &gt; mm = "+mm+" nên gọi <b>vet(0, mm + 1)</b>: thử số có <b>"+(mm+1)+"</b> chữ số."});
+    dfs(0,mm+1);
+  }
+  finish(true);
+
+  function finish(ran){
+    if(truncated){
+      steps.push({keys:["print"],cur:-1,do:found===null?0:found.length,vt:-1,co:co.slice(),used:[0,0,0,0,0,0,0,0,0,0],b:found===null?[]:found.split(""),dd:dd,mm:mm,kq:found===null?"":found,end:true,
+        msg:"(Đã bỏ qua các bước chi tiết giữa chừng vì quá nhiều.) Kết quả: "+(found===null?"<b class='bad'>Khong tim duoc</b>":"<b class='ok'>"+found+"</b>")+"."});
+    }else if(ran){
+      steps.push({keys:["print"],cur:-1,do:found===null?0:found.length,vt:-1,co:co.slice(),used:[0,0,0,0,0,0,0,0,0,0],b:found===null?[]:found.split(""),dd:dd,mm:mm,kq:found===null?"":found,end:true,
+        msg:found===null?"Đã thử hết mọi khả năng mà không có số nào lớn hơn M ⇒ <b class='bad'>In \"Khong tim duoc\".</b>":"<b class='ok'>Đáp án: P = "+found+"</b>"});
+    }
+    pos=0;render();
+  }
+}
+function digitsOf(co){var r=[],i;for(i=0;i<10;i++)if(co[i])r.push(i);return r.join(", ");}
+
+function renderCode(keys){
+  var arr=(lang==="cpp")?CPP:PY,h="";
+  for(var q=0;q<arr.length;q++){
+    var on=(arr[q][1]!==""&&keys.indexOf(arr[q][1])>=0);
+    var t=arr[q][0].replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    h+="<div class='ln"+(on?" hl":"")+"'><span class='no'>"+(q+1)+"</span>"+t+"</div>";
+  }
+  document.getElementById("code").innerHTML=h;
+}
+
+function render(){
+  var st=steps[pos],h="",i;
+  for(i=0;i<10;i++){
+    var c="mk";
+    if(st.co[i])c+=" in";
+    if(st.used[i])c+=" used";
+    if(st.cur===i)c+=" cur";
+    h+="<div class='"+c+"'><div class='d'>"+i+"</div><div class='f'>A:"+st.co[i]+" dùng:"+st.used[i]+"</div></div>";
+  }
+  document.getElementById("marks").innerHTML=h;
+
+  var rm="<span class='rl'>M</span>";
+  for(i=0;i<M.length;i++)rm+="<div class='s m'>"+M.charAt(i)+"</div>";
+  document.getElementById("rowM").innerHTML=rm;
+
+  var len=st.do>0?st.do:0,rp="<span class='rl'>P đang ghép</span>";
+  for(i=0;i<len;i++){
+    var cl="s",tx="";
+    if(i<st.b.length){
+      tx=st.b[i];cl+=" fill";
+      if(st.do===mm){
+        var mc=M.charAt(i);
+        cl+=(tx===mc)?" eq":(tx<mc?" lt":" gt");
+      }
+    }
+    rp+="<div class='"+cl+"'>"+tx+"</div>";
+  }
+  document.getElementById("rowP").innerHTML=rp;
+
+  document.getElementById("vdd").textContent=(st.dd!==undefined)?st.dd:"-";
+  document.getElementById("vmm").textContent=(st.mm!==undefined)?st.mm:"-";
+  document.getElementById("vdo").textContent=st.do>0?st.do:"-";
+  document.getElementById("vvt").textContent=st.vt>=0?st.vt:"-";
+  document.getElementById("vkq").textContent=st.kq!==""?st.kq:"-";
+  document.getElementById("msg").innerHTML=st.msg;
+  renderCode(st.keys);
+  var hl=document.querySelector(".ln.hl");
+  if(hl){var box=document.getElementById("code");box.scrollTop=Math.max(0,hl.offsetTop-box.offsetTop-80);}
+}
+
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById("auto").textContent="▶ Tự chạy";}}
+function next(){if(pos<steps.length-1){pos++;render();}else stop();}
+function load(){
+  stop();
+  var raw=document.getElementById("inA").value.trim().split(/[\s,]+/).filter(function(x){return x!=="";});
+  var arr=raw.map(function(x){return parseInt(x,10);});
+  var mv=document.getElementById("inM").value.trim();
+  var err=document.getElementById("err"),ok=arr.length>=1&&arr.length<=12;
+  arr.forEach(function(x){if(isNaN(x)||x<0||x>9)ok=false;});
+  if(!/^[1-9][0-9]{2,9}$/.test(mv))ok=false;
+  if(!ok){
+    err.textContent="A cần 1 đến 12 số, mỗi số từ 0 đến 9; M có 3 đến 10 chữ số, không bắt đầu bằng 0. Đang dùng ví dụ 2.";
+    arr=[1,2,3,5,2];mv="1225";
+  }else err.textContent="";
+  A=arr;M=mv;
+  document.getElementById("inA").value=A.join(" ");
+  document.getElementById("inM").value=M;
+  build();
+}
+
+(function init(){
+  var box=document.getElementById("pres");
+  PRESETS.forEach(function(q){
+    var bt=document.createElement("button");bt.textContent=q.n;
+    bt.onclick=function(){document.getElementById("inA").value=q.a;document.getElementById("inM").value=q.m;load();};
+    box.appendChild(bt);
+  });
+  document.getElementById("load").onclick=load;
+  document.getElementById("next").onclick=function(){stop();next();};
+  document.getElementById("prev").onclick=function(){stop();if(pos>0){pos--;render();}};
+  document.getElementById("reset").onclick=function(){stop();pos=0;render();};
+  document.getElementById("end").onclick=function(){stop();pos=steps.length-1;render();};
+  document.getElementById("auto").onclick=function(){
+    if(timer){stop();return;}
+    if(pos>=steps.length-1)pos=0;
+    document.getElementById("auto").textContent="⏸ Dừng";
+    timer=setInterval(next,1000);
+  };
+  function tab(w){
+    lang=w;
+    document.getElementById("tcpp").className=w==="cpp"?"on":"";
+    document.getElementById("tpy").className=w==="py"?"on":"";
+    render();
+  }
+  document.getElementById("tcpp").onclick=function(){tab("cpp");};
+  document.getElementById("tpy").onclick=function(){tab("py");};
+  document.getElementById("inA").value="1 2 3 5 2";
+  document.getElementById("inM").value="1225";
+  load();
+})();
+</script>
+</body>
+</html>
