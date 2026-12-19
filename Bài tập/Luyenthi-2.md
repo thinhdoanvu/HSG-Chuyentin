@@ -2022,7 +2022,55 @@ if __name__ == "__main__":
     print(giai(n, m, chu_so_a))
 ```
 
-> Lưu ý: bài này có nhiều trường hợp biên phức tạp (số 0 đứng đầu, độ dài bằng/khác độ dài M). Bản Python trên là bản đơn giản hóa lại tư tưởng vét cạn của bản C++ gốc; với dữ liệu lớn nên tối ưu như bản C++ (xây `minn` trực tiếp thay vì vét toàn bộ hoán vị).
+> Cách làm dễ hơn
+```python
+n = 9
+A = [1,2,3,5,2,0,1,2,3] #M=999999, 01235: lenA=5, lenM=6 => khong the
+M = 9999
+
+def tachso(P):
+    c = set()
+    if P == 0:
+        c.add(0)
+    while P > 0:
+        c.add(P % 10)
+        P = P // 10
+    return c
+
+def soP_bang_setP(P):
+    s = str(P)
+    return len(s) == len(set(s))
+
+def checkin(P, A):
+    if not soP_bang_setP(P):
+        return False
+    c = tachso(P)
+    for i in c:
+        if i not in A:
+            return False
+    return True
+
+A = set(A) #1235
+so_giam_dan = sorted(A, reverse=True)
+
+max_P = 0
+for chu_so in so_giam_dan:
+    max_P = max_P * 10 + chu_so #5321
+
+P = M + 1
+tim_thay = False
+
+while P <= max_P:
+    if checkin(P, A):
+        print(P)
+        tim_thay = True
+        break
+    P += 1
+
+if not tim_thay:
+    print("ko tim thay")
+
+```
 
 </details>
 
