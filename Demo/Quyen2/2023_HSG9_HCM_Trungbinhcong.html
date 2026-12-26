@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm mảng A từ trung bình cộng B</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--line:#2a3550;--tx:#e6ebf5;--mut:#8e9ab5;--ac:#5eead4;--warn:#fbbf24;--ok:#4ade80;--bad:#f87171;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;padding:16px;max-width:1000px;margin:auto}
+h1{font-family:Georgia,serif;font-size:22px;margin:4px 0}
+p.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{background:#22304d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--ac)} button.on{background:var(--ac);color:#06201c;font-weight:600}
+input[type=text]{background:#0b101b;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px;font-family:ui-monospace,monospace;width:320px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.lab{color:var(--mut);font-size:13px;margin-top:8px}
+.note{background:#0b101b;border-radius:8px;padding:10px;line-height:1.7;margin-top:8px}
+.rows{overflow-x:auto}
+.line{display:flex;gap:6px;margin:6px 0;align-items:center}
+.line .rl{width:150px;flex:none;color:var(--mut);font-size:13px}
+.c{min-width:74px;height:50px;border:2px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:16px}
+.c small{font-size:10px;color:var(--mut)}
+.c.fill{border-style:solid;border-color:var(--line)}
+.c.cur{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn)}
+.c.ans{border-color:var(--ok);color:var(--ok)}
+.c.neg{color:var(--bad)}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.v{background:#0b101b;border-radius:8px;padding:8px 14px;text-align:center;font-size:13px;color:var(--mut)}
+.v b{display:block;font-size:18px;font-family:ui-monospace,monospace;color:var(--tx)}
+.msg{min-height:60px;line-height:1.6;margin-top:8px}
+.code{background:#0b101b;border-radius:8px;padding:8px 0;font-family:ui-monospace,monospace;font-size:13px;line-height:1.55;overflow:auto;margin-top:8px;max-height:520px}
+.ln{display:flex;white-space:pre;padding:0 12px;border-left:4px solid transparent}
+.ln span.no{color:#4a5675;width:28px;display:inline-block;flex:none}
+.ln.hl{background:#2b2a12;border-left-color:var(--warn)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .hl2{color:var(--ac)}
+.err{color:var(--bad);font-size:13px}
+</style>
+</head>
+<body>
+<h1>Tìm mảng A từ mảng trung bình cộng B</h1>
+<p class="sub">B[i] là trung bình cộng của i phần tử đầu mảng A. Cho B, tìm A. (2023 HSG9 TP.HCM, Bài 1: TBC1)</p>
+
+<div class="card">
+  <div class="note">
+    <b>Ý tưởng:</b><br>
+    ① B[i] = (A[1] + … + A[i]) / i ⇒ <b class="hl2">tổng i phần tử đầu của A = i × B[i]</b>. Gọi tổng này là S[i].<br>
+    ② Tổng i−1 phần tử đầu là S[i−1]. Phần tử thứ i chính là phần chênh: <b class="hl2">A[i] = S[i] − S[i−1] = i × B[i] − S[i−1]</b> (S[0] = 0).<br>
+    ③ Cần <b>long long</b>: i × B[i] có thể lên đến 10⁶ × 10⁹ = 10¹⁵. Đọc/ghi 10⁶ số nên dùng nhập xuất nhanh.
+  </div>
+  <div class="row" style="margin-top:10px" id="pres"></div>
+  <div class="row">
+    B = <input type="text" id="inB" placeholder="các số cách nhau bằng dấu cách">
+    <button id="load">Áp dụng</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="lab">Demo: 1 đến 10 số, mỗi số có giá trị tuyệt đối không quá 10⁹.</div>
+</div>
+
+<div class="card">
+  <div class="rows">
+    <div class="line" id="lnI"></div>
+    <div class="line" id="lnB"></div>
+    <div class="line" id="lnS"></div>
+    <div class="line" id="lnA"></div>
+  </div>
+  <div class="vars">
+    <div class="v">i<b id="vi">-</b></div>
+    <div class="v">b (đọc vào)<b id="vb">-</b></div>
+    <div class="v">tong = i × b<b id="vt">-</b></div>
+    <div class="v">tongTruoc<b id="vp">0</b></div>
+    <div class="v">a = tong − tongTruoc<b id="va" class="ok">-</b></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="row" style="margin-top:12px">
+    <button id="prev">◀ Lùi</button>
+    <button id="next">Bước tiếp ▶</button>
+    <button id="auto">▶ Tự chạy</button>
+    <button id="end">⏭ Chạy đến cuối</button>
+    <button id="reset">↺ Đặt lại</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row"><button class="on" id="tcpp">C++</button><button id="tpy">Python</button>
+  <span class="lab" style="margin:0">Dòng tô vàng là dòng code đang chạy ở bước hiện tại.</span></div>
+  <div class="code" id="code"></div>
+</div>
+
+<script>
+var PRESETS=[
+ {n:"Ví dụ đề → 15 25 -25 45 90",s:"15 20 5 15 30"},
+ {n:"n = 1",s:"7"},
+ {n:"Toàn số bằng nhau",s:"4 4 4 4"},
+ {n:"Số lớn (long long)",s:"1000000000 1000000000 -1000000000 1000000000 -1000000000"}
+];
+var CPP=[
+ ["#include <iostream>",""],["using namespace std;",""],["",""],
+ ["int main() {",""],
+ ["    ios_base::sync_with_stdio(false);","read"],["    cin.tie(NULL);","read"],["",""],
+ ["    int n;","read"],["    cin >> n;","read"],["",""],
+ ["    long long tongTruoc = 0;       // tổng i-1 phần tử đầu của A","init"],["",""],
+ ["    for (int i = 1; i <= n; i++) {","loop"],
+ ["        long long b;","readb"],["        cin >> b;                  // b = B[i]","readb"],["",""],
+ ["        long long tong = i * b;    // tổng i phần tử đầu của A","tong"],
+ ["        long long a = tong - tongTruoc;   // A[i]","a"],["",""],
+ ["        cout << a << \" \";","out"],["",""],
+ ["        tongTruoc = tong;          // chuẩn bị cho bước sau","upd"],
+ ["    }",""],
+ ["    return 0;",""],["}",""]
+];
+var PY=[
+ ["import sys",""],["",""],
+ ["data = sys.stdin.read().split()","read"],
+ ["n = int(data[0])","read"],["",""],
+ ["tong_truoc = 0               # tổng i-1 phần tử đầu của A","init"],
+ ["ket_qua = []","init"],["",""],
+ ["for i in range(1, n + 1):","loop"],
+ ["    b = int(data[i])         # b = B[i]","readb"],["",""],
+ ["    tong = i * b             # tổng i phần tử đầu của A","tong"],
+ ["    a = tong - tong_truoc    # A[i]","a"],["",""],
+ ["    ket_qua.append(a)","out"],["",""],
+ ["    tong_truoc = tong        # chuẩn bị cho bước sau","upd"],["",""],
+ ["print(*ket_qua)","print"]
+];
+
+var B=[15,20,5,15,30],steps=[],pos=0,timer=null,lang="cpp";
+
+function fmt(x){return String(x);}
+function build(){
+  steps=[];
+  var n=B.length,S=[],Aarr=[],prev=0;
+  steps.push({keys:["read","init"],i:-1,S:[],A:[],prev:0,msg:"Đọc n = <b>"+n+"</b> và đặt <b>tongTruoc = 0</b> (chưa có phần tử nào nên tổng bằng 0)."});
+  for(var i=1;i<=n;i++){
+    var b=B[i-1],tong=i*b,a=tong-prev;
+    S.push(tong);Aarr.push(a);
+    var m="i = <b>"+i+"</b>: đọc b = B["+i+"] = "+b+". tong = "+i+" × "+b+" = <b class='hl2'>"+tong+"</b> (tổng "+i+" phần tử đầu của A). ";
+    m+="A["+i+"] = tong − tongTruoc = "+tong+" − "+(prev<0?"("+prev+")":prev)+" = <b class='ok'>"+a+"</b>.";
+    if(i===1)m+=" (Phần tử đầu tiên: A[1] = B[1].)";
+    steps.push({keys:["loop","readb","tong","a","out","upd"],i:i,b:b,tong:tong,a:a,prev:prev,S:S.slice(),A:Aarr.slice(),msg:m});
+    prev=tong;
+  }
+  var chk=[],sum=0,ok=true;
+  for(var j=0;j<n;j++){sum+=Aarr[j];if(sum!==(j+1)*B[j])ok=false;}
+  steps.push({keys:["print"],i:n+1,S:S.slice(),A:Aarr.slice(),prev:prev,end:true,
+    msg:"Xong. <b class='ok'>A = "+Aarr.join(" ")+"</b>.<br>Kiểm tra ngược: trung bình i phần tử đầu của A đúng bằng B[i] với mọi i "+(ok?"<span class='ok'>✓</span>":"<span class='bad'>✗</span>")+" (cộng dồn A: "+cumText(Aarr)+")."});
+  pos=0;render();
+}
+function cumText(A){var s=0,r=[];A.forEach(function(x,k){s+=x;r.push(s+"/"+(k+1)+"="+(s/(k+1)));});return r.join(", ");}
+
+function cell(txt,cls,sub){return "<div class='c "+cls+"'>"+txt+"<small>"+sub+"</small></div>";}
+function renderCode(keys){
+  var arr=(lang==="cpp")?CPP:PY,h="";
+  for(var q=0;q<arr.length;q++){
+    var on=(arr[q][1]!==""&&keys.indexOf(arr[q][1])>=0);
+    var t=arr[q][0].replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    h+="<div class='ln"+(on?" hl":"")+"'><span class='no'>"+(q+1)+"</span>"+t+"</div>";
+  }
+  document.getElementById("code").innerHTML=h;
+}
+function render(){
+  var st=steps[pos],n=B.length,k;
+  var h0="<span class='rl'>vị trí i</span>",h1="<span class='rl'>B[i] (đầu vào)</span>",h2="<span class='rl'>S[i] = i × B[i]</span>",h3="<span class='rl'>A[i] (đáp án)</span>";
+  for(k=1;k<=n;k++){
+    var cur=(st.i===k);
+    h0+="<div style='min-width:74px;text-align:center;color:var(--mut)'>"+k+"</div>";
+    h1+=cell(B[k-1],"fill"+(cur?" cur":"")+(B[k-1]<0?" neg":""),"");
+    if(k<=st.S.length)h2+=cell(st.S[k-1],"fill"+(cur?" cur":"")+(st.S[k-1]<0?" neg":""),"");
+    else h2+="<div class='c'></div>";
+    if(k<=st.A.length)h3+=cell(st.A[k-1],"fill ans"+(cur?" cur":"")+(st.A[k-1]<0?" neg":""),"");
+    else h3+="<div class='c'></div>";
+  }
+  document.getElementById("lnI").innerHTML=h0;
+  document.getElementById("lnB").innerHTML=h1;
+  document.getElementById("lnS").innerHTML=h2;
+  document.getElementById("lnA").innerHTML=h3;
+  var on=(st.i>=1&&st.i<=n);
+  document.getElementById("vi").textContent=on?st.i:"-";
+  document.getElementById("vb").textContent=on?st.b:"-";
+  document.getElementById("vt").textContent=on?st.tong:"-";
+  document.getElementById("vp").textContent=st.prev;
+  document.getElementById("va").textContent=on?st.a:"-";
+  document.getElementById("msg").innerHTML=st.msg;
+  renderCode(st.keys);
+  var hl=document.querySelector(".ln.hl");
+  if(hl){var box=document.getElementById("code");box.scrollTop=Math.max(0,hl.offsetTop-box.offsetTop-80);}
+}
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById("auto").textContent="▶ Tự chạy";}}
+function next(){if(pos<steps.length-1){pos++;render();}else stop();}
+function load(){
+  stop();
+  var raw=document.getElementById("inB").value.trim().split(/[\s,]+/).filter(function(x){return x!=="";});
+  var arr=raw.map(function(x){return parseInt(x,10);});
+  var ok=arr.length>=1&&arr.length<=10;
+  arr.forEach(function(x){if(isNaN(x)||Math.abs(x)>1000000000)ok=false;});
+  var err=document.getElementById("err");
+  if(!ok){err.textContent="Cần 1 đến 10 số nguyên, mỗi số có |b| ≤ 10⁹. Đang dùng ví dụ của đề.";arr=[15,20,5,15,30];}
+  else err.textContent="";
+  B=arr;document.getElementById("inB").value=B.join(" ");
+  build();
+}
+(function init(){
+  var box=document.getElementById("pres");
+  PRESETS.forEach(function(q){
+    var bt=document.createElement("button");bt.textContent=q.n;
+    bt.onclick=function(){document.getElementById("inB").value=q.s;load();};
+    box.appendChild(bt);
+  });
+  document.getElementById("load").onclick=load;
+  document.getElementById("next").onclick=function(){stop();next();};
+  document.getElementById("prev").onclick=function(){stop();if(pos>0){pos--;render();}};
+  document.getElementById("reset").onclick=function(){stop();pos=0;render();};
+  document.getElementById("end").onclick=function(){stop();pos=steps.length-1;render();};
+  document.getElementById("auto").onclick=function(){
+    if(timer){stop();return;}
+    if(pos>=steps.length-1)pos=0;
+    document.getElementById("auto").textContent="⏸ Dừng";
+    timer=setInterval(next,1100);
+  };
+  function tab(w){
+    lang=w;
+    document.getElementById("tcpp").className=w==="cpp"?"on":"";
+    document.getElementById("tpy").className=w==="py"?"on":"";
+    render();
+  }
+  document.getElementById("tcpp").onclick=function(){tab("cpp");};
+  document.getElementById("tpy").onclick=function(){tab("py");};
+  document.getElementById("inB").value="15 20 5 15 30";
+  load();
+})();
+</script>
+</body>
+</html>
